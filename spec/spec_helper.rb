@@ -70,6 +70,15 @@ STUB_COOKBOOKS.each do |cookbook_name|
       unified_mode true
       action(:add) {}
     RUBY
+  when 'tftp'
+    File.write(File.join(cookbook_root, 'resources', 'tftp_server.rb'), <<~RUBY)
+      provides :tftp_server
+      unified_mode true
+      property :directory, String
+      property :directory_owner, String
+      property :directory_group, String
+      action(:create) {}
+    RUBY
   end
 end
 

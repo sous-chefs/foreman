@@ -27,6 +27,11 @@ describe 'foreman_proxy resource' do
     expect(chef_run).to create_foreman_repo('foreman-proxy-repository')
     expect(chef_run).to install_package('foreman-proxy')
     expect(chef_run).to install_package(%w(pxelinux syslinux-common))
+    expect(chef_run).to create_tftp_server('foreman-proxy').with(
+      directory: '/var/lib/tftpboot',
+      directory_owner: 'foreman-proxy',
+      directory_group: 'foreman-proxy'
+    )
 
     expect(chef_run).to create_group('foreman-proxy')
     expect(chef_run).to create_user('foreman-proxy')

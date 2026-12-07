@@ -288,7 +288,11 @@ action_class do
 
   def configure_managed_services
     if merged_tftp[:enabled]
-      include_root_recipe('tftp')
+      tftp_server 'foreman-proxy' do
+        directory merged_tftp[:root]
+        directory_owner new_resource.user
+        directory_group new_resource.group
+      end
 
       directory merged_tftp[:root] do
         owner new_resource.user
