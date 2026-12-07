@@ -83,3 +83,5 @@ end
 * `markdownlint-cli2 "**/*.md"`
 * `KITCHEN_LOCAL_YAML=kitchen.dokken.yml chef exec kitchen test default-ubuntu-2204 --destroy=always`
 * `KITCHEN_LOCAL_YAML=kitchen.dokken.yml chef exec kitchen test proxy-debian-12 --destroy=always`
+
+<!-- Temporary canonical Ubuntu slim workflow smoke test. -->
