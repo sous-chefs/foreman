@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.1](https://github.com/sous-chefs/foreman/compare/v2.0.0...v2.0.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **ci:** use the canonical protected-file workflow ([4fcd552](https://github.com/sous-chefs/foreman/commit/4fcd552c27aa40630d763a0cd42458e05fcaacf2))
+* configure Foreman proxy using tftp_server ([d582e99](https://github.com/sous-chefs/foreman/commit/d582e99e2f047823b771cec41dc3ce0eef80a102))
+
 ## [2.0.0](https://github.com/sous-chefs/foreman/compare/v1.0.0...v2.0.0) (2026-05-06)
 
 
