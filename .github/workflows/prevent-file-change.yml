@@ -2,6 +2,7 @@
 name: prevent-file-change
 
 "on":
+  # Use the default-branch workflow for protected-path checks.
   pull_request_target:
     types:
       - opened
