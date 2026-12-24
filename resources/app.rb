@@ -401,6 +401,7 @@ action :install do
       variables(passenger: merged_passenger, environment: new_resource.environment)
     end
 
+    apache2_module 'rewrite'
     apache2_module 'passenger'
 
     if new_resource.ssl_enabled
