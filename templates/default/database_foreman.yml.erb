@@ -1,3 +1,4 @@
+<% unless @environment == 'development' -%>
 # SQLite version 3.x
 development:
   adapter: sqlite3
@@ -5,6 +6,8 @@ development:
   pool: 5
   timeout: 5000
 
+<% end -%>
+<% unless @environment == 'test' -%>
 # Warning: The database defined as "test" will be erased and
 # re-generated from your development database when you run "rake".
 # Do not set this db to the same as development or production.
@@ -14,32 +17,15 @@ test:
   pool: 5
   timeout: 5000
 
-<%
-  type = @database[:adapter]
-  database = (type == 'sqlite') ? 'db/production.sqlite3' : @database[:database]
--%>
-
-production:
-  adapter: <%= @real_adapter %>
-<% unless (host = @database[:host]).nil? -%>
-  host: <%= host %>
 <% end -%>
-<% unless (port = @database[:port]).nil? -%>
-  port: <%= port %>
+<% sqlite = @database[:adapter] == 'sqlite' -%>
+<%= JSON.generate(@environment) %>:
+  adapter: <%= JSON.generate(@real_adapter) %>
+  database: <%= JSON.generate(sqlite ? "db/#{@environment}.sqlite3" : @database[:database]) %>
+<% %i(host port ssl_mode username password pool).each do |key| -%>
+<% next if @database[key].nil? -%>
+  <%= key %>: <%= JSON.generate(@database[key]) %>
 <% end -%>
-<% unless (ssl_mode = @database[:ssl_mode]).nil? -%>
-  ssl_mode: <%= ssl_mode %>
-<% end -%>
-  database: <%= database %>
-<% unless (username = @database[:username]).nil? -%>
-  username: <%= username %>
-<% end -%>
-<% unless (password = @database[:password]).nil? -%>
-  password: "<%= password %>"
-<% end -%>
-<% unless (pool = @database[:pool]).nil? -%>
-  pool: <%= pool %>
-<% end -%>
-<% if type == 'sqlite' -%>
+<% if sqlite -%>
   timeout: 5000
 <% end -%>

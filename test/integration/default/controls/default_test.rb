@@ -14,12 +14,18 @@ control 'foreman-default' do
 
   describe file('/etc/foreman/settings.yaml') do
     it { should exist }
+    its('owner') { should eq 'root' }
+    its('group') { should eq 'foreman' }
+    its('mode') { should cmp '0640' }
     its('content') { should match(/:oauth_active: true/) }
   end
 
   describe file('/etc/foreman/database.yml') do
     it { should exist }
-    its('content') { should match(/adapter: postgresql/) }
+    its('owner') { should eq 'root' }
+    its('group') { should eq 'foreman' }
+    its('mode') { should cmp '0640' }
+    its('content') { should match(/adapter: "postgresql"/) }
   end
 
   describe package('foreman-libvirt') do

@@ -10,7 +10,7 @@ property :manage_hostname, [true, false], default: true
 property :version, String
 property :path, String, default: '/usr/share/foreman'
 property :config_path, String, default: '/etc/foreman'
-property :environment, String, default: 'production'
+property :environment, String, regex: /\A[\w.-]+\z/, default: 'production'
 property :user, String, default: 'foreman'
 property :group, String, default: 'foreman'
 property :group_users, Array, default: []
@@ -353,7 +353,10 @@ action :install do
   template "#{new_resource.config_path}/settings.yaml" do
     source 'settings_foreman.yaml.erb'
     cookbook 'foreman'
+    owner 'root'
     group new_resource.group
+    mode '0640'
+    sensitive true
     variables(
       environment: new_resource.environment,
       settings: merged_settings,
@@ -366,9 +369,11 @@ action :install do
   template "#{new_resource.config_path}/database.yml" do
     source 'database_foreman.yml.erb'
     cookbook 'foreman'
+    owner 'root'
     group new_resource.group
+    mode '0640'
     sensitive true
-    variables(database: merged_database, real_adapter: real_adapter)
+    variables(environment: new_resource.environment, database: merged_database, real_adapter: real_adapter)
     notifies :restart, 'apache2_service[default]', :delayed
   end
 
@@ -448,15 +453,17 @@ action :install do
 
     foreman_rake 'db:migrate' do
       path new_resource.path
+      environment('RAILS_ENV' => new_resource.environment)
     end
 
     foreman_rake 'db:seed' do
       path new_resource.path
-      environment seed_environment
+      environment seed_environment.merge('RAILS_ENV' => new_resource.environment)
     end
 
     foreman_rake 'apipie:cache' do
       path new_resource.path
+      environment('RAILS_ENV' => new_resource.environment)
     end
   end
 
