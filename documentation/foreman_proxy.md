@@ -53,3 +53,7 @@ foreman_proxy 'default' do
   tftp(enabled: true)
 end
 ```
+
+## Configuration changes
+
+The main file and all nine module files are written under the configured directory with root ownership, the proxy group and mode 0640. Configure the service separately to read a non-default main file. Changes to these files request a delayed restart of the named proxy service. Chef coalesces requests for the same service and action. DHCP settings suppress template diffs even when a key is removed.

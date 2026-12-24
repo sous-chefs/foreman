@@ -55,4 +55,30 @@ describe 'foreman_proxy resource' do
     expect(chef_run).to disable_foreman_proxy_settings_file('templates')
     expect(chef_run).to enable_foreman_proxy_settings_file('chef')
   end
+
+  { 'ubuntu' => '22.04', 'debian' => '12' }.each do |platform, version|
+    it "manages a custom configuration tree and schedules delayed restarts on #{platform}" do
+      run = solo_runner(platform: platform, version: version, step_into: %w(foreman_proxy foreman_proxy_settings_file)).converge_block do
+        foreman_proxy 'custom' do
+          config_path '/srv/proxy'
+          group 'proxy-group'
+          service_name 'custom-proxy'
+          register false
+          dhcp(managed: false, key_name: 'omapi', key_secret: 'example')
+          dns(managed: false)
+        end
+      end
+
+      main = run.template('/srv/proxy/settings.yml')
+      expect(main.variables[:proxy][:settings_directory]).to eq('/srv/proxy/settings.d')
+      expect(main).to notify('service[custom-proxy]').to(:restart).delayed
+      expect(run).to create_template('/srv/proxy/settings.yml').with(owner: 'root', group: 'proxy-group', mode: '0640')
+      %w(bmc dhcp dns puppet puppetca realm tftp templates chef).each do |mod|
+        path = "/srv/proxy/settings.d/#{mod}.yml"
+        expect(run).to create_template(path).with(owner: 'root', group: 'proxy-group', mode: '0640', sensitive: mod == 'dhcp')
+        expect(run).not_to create_template("/etc/foreman-proxy/settings.d/#{mod}.yml")
+        expect(run.foreman_proxy_settings_file(mod)).to notify('service[custom-proxy]').to(:restart).delayed
+      end
+    end
+  end
 end

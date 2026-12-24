@@ -530,6 +530,8 @@ action :install do
   configure_managed_services
 
   foreman_proxy_settings_file 'bmc' do
+    path "#{new_resource.config_path}/settings.d/bmc.yml"
+    notifies :restart, "service[#{new_resource.service_name}]", :delayed
     action(merged_bmc[:enabled] ? :enable : :disable)
     listen_on merged_bmc[:listen_on]
     group new_resource.group
@@ -537,6 +539,9 @@ action :install do
   end
 
   foreman_proxy_settings_file 'dhcp' do
+    sensitive true
+    path "#{new_resource.config_path}/settings.d/dhcp.yml"
+    notifies :restart, "service[#{new_resource.service_name}]", :delayed
     action(merged_dhcp[:enabled] ? :enable : :disable)
     listen_on merged_dhcp[:listen_on]
     group new_resource.group
@@ -544,6 +549,8 @@ action :install do
   end
 
   foreman_proxy_settings_file 'dns' do
+    path "#{new_resource.config_path}/settings.d/dns.yml"
+    notifies :restart, "service[#{new_resource.service_name}]", :delayed
     action(merged_dns[:enabled] ? :enable : :disable)
     listen_on merged_dns[:listen_on]
     group new_resource.group
@@ -551,6 +558,8 @@ action :install do
   end
 
   foreman_proxy_settings_file 'puppet' do
+    path "#{new_resource.config_path}/settings.d/puppet.yml"
+    notifies :restart, "service[#{new_resource.service_name}]", :delayed
     action(merged_puppet[:enabled] ? :enable : :disable)
     listen_on merged_puppet[:listen_on]
     group new_resource.group
@@ -558,6 +567,8 @@ action :install do
   end
 
   foreman_proxy_settings_file 'puppetca' do
+    path "#{new_resource.config_path}/settings.d/puppetca.yml"
+    notifies :restart, "service[#{new_resource.service_name}]", :delayed
     action(merged_puppetca[:enabled] ? :enable : :disable)
     listen_on merged_puppetca[:listen_on]
     group new_resource.group
@@ -565,6 +576,8 @@ action :install do
   end
 
   foreman_proxy_settings_file 'realm' do
+    path "#{new_resource.config_path}/settings.d/realm.yml"
+    notifies :restart, "service[#{new_resource.service_name}]", :delayed
     action(merged_realm[:enabled] ? :enable : :disable)
     listen_on merged_realm[:listen_on]
     group new_resource.group
@@ -572,6 +585,8 @@ action :install do
   end
 
   foreman_proxy_settings_file 'tftp' do
+    path "#{new_resource.config_path}/settings.d/tftp.yml"
+    notifies :restart, "service[#{new_resource.service_name}]", :delayed
     action(merged_tftp[:enabled] ? :enable : :disable)
     listen_on merged_tftp[:listen_on]
     group new_resource.group
@@ -579,6 +594,8 @@ action :install do
   end
 
   foreman_proxy_settings_file 'templates' do
+    path "#{new_resource.config_path}/settings.d/templates.yml"
+    notifies :restart, "service[#{new_resource.service_name}]", :delayed
     action(merged_templates[:enabled] ? :enable : :disable)
     listen_on merged_templates[:listen_on]
     group new_resource.group
@@ -586,6 +603,8 @@ action :install do
   end
 
   foreman_proxy_settings_file 'chef' do
+    path "#{new_resource.config_path}/settings.d/chef.yml"
+    notifies :restart, "service[#{new_resource.service_name}]", :delayed
     action(merged_chef[:enabled] ? :enable : :disable)
     listen_on merged_chef[:listen_on]
     group new_resource.group
@@ -596,7 +615,10 @@ action :install do
     source 'settings_foreman-proxy.yml.erb'
     cookbook 'foreman'
     group new_resource.group
+    owner 'root'
+    mode '0640'
     variables(proxy: proxy_settings)
+    notifies :restart, "service[#{new_resource.service_name}]", :delayed
   end
 
   write_proxy_ssl_files if new_resource.ssl_enabled

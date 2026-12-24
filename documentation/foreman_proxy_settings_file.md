@@ -18,6 +18,9 @@ Renders a Smart Proxy module settings file.
 * `group` - File group. Defaults to `foreman-proxy`.
 * `mode` - File mode. Defaults to `0640`.
 * `template_path` - Template path. Defaults to `proxy/<module_name>.yml.erb`.
+* `sensitive` - Set to `true` to suppress template diffs for modules containing credentials. Defaults to `false`.
+
+Standalone resources do not restart a service. Add a notification if required.
 
 ## Example
 
