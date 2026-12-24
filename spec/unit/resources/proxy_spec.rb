@@ -5,6 +5,47 @@ require_relative '../../spec_helper'
 describe 'foreman_proxy resource' do
   include_context 'common_stubs'
 
+  def registration_run(**properties)
+    runner = solo_runner(step_into: ['foreman_proxy']) do |node|
+      node.automatic['fqdn'] = 'stale.example'
+    end
+    runner.converge_block do
+      foreman_proxy 'custom' do
+        dns(managed: false)
+        dhcp(managed: false)
+        server_name 'new.example'
+        properties.each { |key, value| public_send(key, value) }
+      end
+    end
+  end
+
+  it 'does not evaluate OAuth defaults or declare registration when disabled' do
+    expect_any_instance_of(ForemanCookbook::Helpers).not_to receive(:cached_secret)
+    run = registration_run(register: false, ssl_enabled: false)
+    expect(run).not_to install_package('ruby-apipie-bindings')
+    expect(run.resource_collection.select { |r| r.resource_name == :foreman_smartproxy }).to be_empty
+  end
+
+  it 'keeps the node name by default and prefers HTTP with both listeners' do
+    expect(registration_run(http_enabled: true)).to create_foreman_smartproxy('stale.example').with(url: 'http://stale.example:8000', verify_ssl: true)
+  end
+
+  it 'uses the configured server name before Ohai refresh when requested' do
+    run = registration_run(register_server_name: true, api_ca_file: '/etc/private-ca.pem')
+    expect(run).to create_foreman_smartproxy('new.example').with(url: 'https://new.example:8443', ca_file: '/etc/private-ca.pem')
+  end
+
+  it 'prefers explicit registration names on HTTP-only installations' do
+    run = registration_run(register_server_name: true, registered_name: 'override', http_enabled: true, ssl_enabled: false, foreman_base_url: 'https://foreman.example')
+    expect(run).to create_foreman_smartproxy('override').with(url: 'http://override:8000')
+  end
+
+  it 'requires a URL when no listener is enabled' do
+    expect { registration_run(ssl_enabled: false) }.to raise_error(ArgumentError, /proxy listener/)
+    run = registration_run(ssl_enabled: false, registered_proxy_url: 'https://external')
+    expect(run).to create_foreman_smartproxy('stale.example').with(url: 'https://external')
+  end
+
   cached(:chef_run) do
     solo_runner(step_into: ['foreman_proxy']) do |node|
       node.normal['network'] = {

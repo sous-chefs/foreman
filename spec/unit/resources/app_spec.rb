@@ -28,6 +28,7 @@ describe 'foreman_app resource' do
 
     expect(chef_run).to create_directory('/etc/apache2/05-foreman.d')
     expect(chef_run).to create_template('/etc/apache2/mods-available/passenger_extra.conf')
+    expect(chef_run).to enable_apache2_module('rewrite')
     expect(chef_run).to enable_apache2_module('passenger')
     expect(chef_run).to enable_apache2_module('ssl')
 

@@ -42,6 +42,14 @@ Installs and configures Foreman Smart Proxy.
 * `repo_release` - Foreman release. Defaults to `3.18`.
 * `repo_distribution` - APT distribution. Defaults to the platform codename.
 
+## Registration
+
+With `register false`, the cookbook skips registration and its OAuth secret defaults. An explicit `registered_proxy_url` takes priority. Otherwise registration uses HTTP when enabled, then HTTPS. With both listeners disabled, supply a URL or disable registration.
+
+Set `register_server_name true` for a co-located proxy whose configured Foreman hostname should override stale Ohai data on first boot. The default uses the node FQDN for separate proxy hosts. An explicit `registered_name` wins in both cases.
+
+Registration now verifies the Foreman API certificate against system trust by default. Supply `api_ca_file` to trust a private CA. Use an HTTPS `foreman_base_url` even when the proxy itself only listens on HTTP. For temporary compatibility only, `api_verify_ssl false` disables verification and logs a warning. A supplied CA always enables verification.
+
 ## Example
 
 ```ruby

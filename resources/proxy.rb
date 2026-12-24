@@ -23,6 +23,9 @@ property :https_port, [String, Integer], default: '8443'
 property :trusted_hosts, Array, default: lazy { [server_name] }
 property :foreman_base_url, String
 property :registered_name, String
+property :register_server_name, [true, false], default: false
+property :api_verify_ssl, [true, false], default: true
+property :api_ca_file, String
 property :registered_proxy_url, String
 property :oauth_effective_user, String, default: 'admin'
 property :oauth_consumer_key, String, sensitive: true
@@ -242,7 +245,10 @@ action_class do
   end
 
   def registered_name
-    new_resource.registered_name || node['fqdn'] || new_resource.server_name
+    return new_resource.registered_name if present?(new_resource.registered_name)
+    return new_resource.server_name if new_resource.register_server_name
+
+    node['fqdn'] || new_resource.server_name
   end
 
   def registered_proxy_url
@@ -250,7 +256,7 @@ action_class do
 
     if new_resource.http_enabled
       "http://#{registered_name}:#{new_resource.http_port}"
-    else
+    elsif new_resource.ssl_enabled
       "https://#{registered_name}:#{new_resource.https_port}"
     end
   end
@@ -481,6 +487,10 @@ action_class do
 end
 
 action :install do
+  if new_resource.register && !present?(registered_proxy_url)
+    raise ArgumentError, 'Enable a proxy listener or supply registered_proxy_url for registration'
+  end
+
   foreman_repo 'foreman-proxy-repository' do
     repo_uri new_resource.repo_uri
     repo_key new_resource.repo_key
@@ -605,14 +615,17 @@ action :install do
     action %i(enable start)
   end
 
-  foreman_smartproxy registered_name do
-    base_url foreman_base_url
-    consumer_key oauth_consumer_key
-    consumer_secret oauth_consumer_secret
-    effective_user new_resource.oauth_effective_user
-    url registered_proxy_url
-    retries 3
-    retry_delay 5
-    only_if { new_resource.register }
+  if new_resource.register
+    foreman_smartproxy registered_name do
+      base_url foreman_base_url
+      consumer_key oauth_consumer_key
+      consumer_secret oauth_consumer_secret
+      effective_user new_resource.oauth_effective_user
+      url registered_proxy_url
+      verify_ssl new_resource.api_verify_ssl
+      ca_file new_resource.api_ca_file if new_resource.api_ca_file
+      retries 3
+      retry_delay 5
+    end
   end
 end
