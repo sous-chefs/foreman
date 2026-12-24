@@ -4,6 +4,15 @@ control 'foreman-default' do
   impact 1.0
   title 'Foreman application is installed and configured'
 
+  describe command('apache2ctl -M') do
+    its('exit_status') { should eq 0 }
+    its('stdout') { should match(/rewrite_module/) }
+  end
+
+  describe service('apache2') do
+    it { should be_running }
+  end
+
   describe package('foreman') do
     it { should be_installed }
   end
