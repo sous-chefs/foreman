@@ -40,6 +40,7 @@ action_class do
       owner new_resource.owner
       group new_resource.group
       mode new_resource.mode
+      sensitive new_resource.sensitive
       variables(
         config: new_resource.config,
         module_enabled: module_enabled,
