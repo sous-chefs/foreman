@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.0.0](https://github.com/sous-chefs/foreman/compare/v2.0.1...v3.0.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* Use an HTTPS Foreman API URL with system trust or supply api_ca_file (ca_file on foreman_smartproxy) for private certificates. Temporary opt-out with api_verify_ssl false (verify_ssl false on foreman_smartproxy) logs a warning.
+
+### Bug Fixes
+
+* converge Smart Proxy module paths and restart on settings changes ([#83](https://github.com/sous-chefs/foreman/issues/83)) ([af12e5a](https://github.com/sous-chefs/foreman/commit/af12e5aaef80599866a0e47ae42374f5daa2cedf))
+* honour Rails environments and preserve Foreman YAML values ([#82](https://github.com/sous-chefs/foreman/issues/82)) ([87359cd](https://github.com/sous-chefs/foreman/commit/87359cd6da760f34ea790ceea5ff9f8519bbf1a1))
+* verify Foreman HTTPS by default and resolve exact proxy registrations ([#84](https://github.com/sous-chefs/foreman/issues/84)) ([a69e644](https://github.com/sous-chefs/foreman/commit/a69e644b720754faeabff8d799dac5328d0577b6))
+
 ## [2.0.1](https://github.com/sous-chefs/foreman/compare/v2.0.0...v2.0.1) (2026-12-07)
 
 
