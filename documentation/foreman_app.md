@@ -34,6 +34,12 @@ Installs and configures the Foreman application service.
 * `repo_release` - Foreman release. Defaults to `3.18`.
 * `repo_distribution` - APT distribution. Defaults to the platform codename.
 
+## Rails configuration
+
+The selected environment determines the database stanza, SQLite filename and RAILS_ENV for migrations, seeding and API cache generation. Use a separate database for test environments because Rails may erase test data.
+
+Settings and database files belong to root and the configured group with mode 0640. Chef suppresses template diffs. Supply numbers and booleans as native Ruby values because strings retain their exact contents.
+
 ## Example
 
 ```ruby
