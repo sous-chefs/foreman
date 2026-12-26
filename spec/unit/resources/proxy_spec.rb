@@ -5,9 +5,11 @@ require_relative '../../spec_helper'
 describe 'foreman_proxy resource' do
   include_context 'common_stubs'
 
-  def registration_run(**properties)
+  before { solo_runner.converge('test::unit_proxy') }
+
+  def registration_run(fqdn: 'stale.example', **properties)
     runner = solo_runner(step_into: ['foreman_proxy']) do |node|
-      node.automatic['fqdn'] = 'stale.example'
+      node.automatic['fqdn'] = fqdn
     end
     runner.converge_block do
       foreman_proxy 'custom' do
@@ -44,6 +46,30 @@ describe 'foreman_proxy resource' do
     expect { registration_run(ssl_enabled: false) }.to raise_error(ArgumentError, /proxy listener/)
     run = registration_run(ssl_enabled: false, registered_proxy_url: 'https://external')
     expect(run).to create_foreman_smartproxy('stale.example').with(url: 'https://external')
+  end
+
+  it 'falls back to the configured name while Ohai has an empty FQDN' do
+    expect(registration_run(fqdn: ' ')).to create_foreman_smartproxy('new.example').with(url: 'https://new.example:8443')
+  end
+
+  it 'retains an explicit port on the Foreman server hostname' do
+    expect(registration_run(server_name: 'foreman.example:8443')).to create_foreman_smartproxy('stale.example').with(base_url: 'https://foreman.example:8443')
+  end
+
+  it 'brackets IPv6 literals in derived endpoints' do
+    expect(registration_run(server_name: '2001:db8::1', registered_name: '2001:db8::2')).to create_foreman_smartproxy('2001:db8::2').with(
+      base_url: 'https://[2001:db8::1]', url: 'https://[2001:db8::2]:8443'
+    )
+  end
+
+  it 'can advertise HTTPS while also serving HTTP' do
+    expect(registration_run(http_enabled: true, prefer_https_registration: true)).to create_foreman_smartproxy('stale.example').with(url: 'https://stale.example:8443')
+  end
+
+  it 'configures the startup retry policy and API timeout independently' do
+    expect(registration_run(registration_retries: 0, registration_retry_delay: 15, api_timeout: 30)).to create_foreman_smartproxy('stale.example').with(
+      retries: 0, retry_delay: 15, timeout: 30
+    )
   end
 
   cached(:chef_run) do

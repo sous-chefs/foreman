@@ -48,6 +48,11 @@ With `register false`, the cookbook skips registration and its OAuth secret defa
 
 Set `register_server_name true` for a co-located proxy whose configured Foreman hostname should override stale Ohai data on first boot. The default uses the node FQDN for separate proxy hosts. An explicit `registered_name` wins in both cases.
 
+An empty Ohai FQDN falls back to `server_name`. Derived registration and Foreman URLs accept IPv6 literals.
+Set `prefer_https_registration true` to advertise HTTPS on a dual-listener proxy.
+Adjust `registration_retries` and `registration_retry_delay` (seconds) for Foreman startup.
+Defaults are three retries at five-second intervals. `api_timeout` forwards the API client timeout, default 5000.
+
 Registration now verifies the Foreman API certificate against system trust by default. Supply `api_ca_file` to trust a private CA. Use an HTTPS `foreman_base_url` even when the proxy itself only listens on HTTP. For temporary compatibility only, `api_verify_ssl false` disables verification and logs a warning. A supplied CA always enables verification.
 
 ## Example

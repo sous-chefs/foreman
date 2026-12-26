@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'resolv'
+
 provides :foreman_proxy
 unified_mode true
 
@@ -26,6 +28,10 @@ property :registered_name, String
 property :register_server_name, [true, false], default: false
 property :api_verify_ssl, [true, false], default: true
 property :api_ca_file, String
+property :prefer_https_registration, [true, false], default: false
+property :registration_retries, Integer, default: 3, callbacks: { 'must be nonnegative' => ->(value) { value >= 0 } }
+property :registration_retry_delay, Integer, default: 5, callbacks: { 'must be nonnegative' => ->(value) { value >= 0 } }
+property :api_timeout, Integer, default: 5000, callbacks: { 'must be positive' => ->(value) { value > 0 } }
 property :registered_proxy_url, String
 property :oauth_effective_user, String, default: 'admin'
 property :oauth_consumer_key, String, sensitive: true
@@ -241,23 +247,28 @@ action_class do
   end
 
   def foreman_base_url
-    new_resource.foreman_base_url || "http#{'s' if new_resource.ssl_enabled}://#{new_resource.server_name}"
+    new_resource.foreman_base_url || "http#{'s' if new_resource.ssl_enabled}://#{url_host(new_resource.server_name)}"
   end
 
   def registered_name
     return new_resource.registered_name if present?(new_resource.registered_name)
     return new_resource.server_name if new_resource.register_server_name
 
-    node['fqdn'] || new_resource.server_name
+    fqdn = node['fqdn']&.strip
+    present?(fqdn) ? fqdn : new_resource.server_name
+  end
+
+  def url_host(name)
+    Resolv::IPv6::Regex.match?(name) ? "[#{name}]" : name
   end
 
   def registered_proxy_url
     return new_resource.registered_proxy_url if present?(new_resource.registered_proxy_url)
 
-    if new_resource.http_enabled
-      "http://#{registered_name}:#{new_resource.http_port}"
+    if new_resource.http_enabled && !(new_resource.ssl_enabled && new_resource.prefer_https_registration)
+      "http://#{url_host(registered_name)}:#{new_resource.http_port}"
     elsif new_resource.ssl_enabled
-      "https://#{registered_name}:#{new_resource.https_port}"
+      "https://#{url_host(registered_name)}:#{new_resource.https_port}"
     end
   end
 
@@ -646,8 +657,9 @@ action :install do
       url registered_proxy_url
       verify_ssl new_resource.api_verify_ssl
       ca_file new_resource.api_ca_file if new_resource.api_ca_file
-      retries 3
-      retry_delay 5
+      timeout new_resource.api_timeout
+      retries new_resource.registration_retries
+      retry_delay new_resource.registration_retry_delay
     end
   end
 end
